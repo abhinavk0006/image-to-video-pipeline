@@ -59,6 +59,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument('--cpu-expert-cache-gib', type=float, default=14)
     parser.add_argument('--host-reserve-gib', type=float, default=3)
     parser.add_argument('--expert-cache-dir', type=Path)
+    parser.add_argument('--expert-disk-cache-policy', choices=['both', 'low_only'])
     parser.add_argument('--expert-cache-max-gib', type=float, default=32)
     parser.add_argument('--prompt-cache-dir', type=Path)
     parser.add_argument('--vae-stream-to-cpu', action='store_true')
@@ -113,7 +114,7 @@ def sampling_arguments(args) -> list[str]:
 def optimization_arguments(args):
     result = []
     for name in ('cpu_expert_cache_gib', 'host_reserve_gib', 'expert_cache_dir',
-                 'expert_cache_max_gib', 'prompt_cache_dir', 'quantization', 'placement',
+                 'expert_cache_max_gib', 'expert_disk_cache_policy', 'prompt_cache_dir', 'quantization', 'placement',
                  'capture_linear_inputs', 'capture_max_tokens'):
         value = getattr(args, name, None)
         if value is not None:
