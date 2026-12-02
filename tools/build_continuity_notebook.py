@@ -230,10 +230,24 @@ def cards(name, heading, body, kind):
     return render_cards(cards_dir, name, heading, body, subject=subject, kind=kind,
                         footer="One operation at a time • Observe the change")
 title_cards = cards("00_title", fixture["name"], fixture["educational_goal"], "title")
+# Procedural excerpts still keep their state checks in the benchmark.
+PROCEDURE_ONLY_SHOTS = {
+    "salt_water_delivery": {"water_delivery"},
+    "gum_sol": {"gum_stirring_excerpt"},
+    "neutralisation_first_transfer_excerpt": {"begin_base_transfer", "mixing_excerpt"},
+}
 procedure_cards, observation_cards = [], []
 for index, item in enumerate(clips, 1):
     procedure_cards.append(cards(f"{index:02d}_procedure", f"Step {index} · Procedure", item["procedure_text"], "procedure"))
-    observation_cards.append(cards(f"{index:02d}_observation", "What to observe", item["observation_text"], "observation"))
+    observation = (item["observation_text"] or "").strip()
+    default_show = (
+        item["name"] not in PROCEDURE_ONLY_SHOTS.get(PILOT_ID, set())
+        and observation.casefold() != item["procedure_text"].strip().casefold()
+    )
+    if observation and item.get("show_observation_card", default_show):
+        observation_cards.append(cards(f"{index:02d}_observation", "What to observe", observation, "observation"))
+    else:
+        observation_cards.append([])
 conclusion_cards = cards("99_conclusion", "Conclusion", fixture.get("conclusion_text", "Review the documented observation."), "conclusion")
 from IPython.display import display
 display(Image.open(procedure_cards[0][0]))
